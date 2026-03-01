@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>镜像魔镜·信息解构</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      background: #f7f8fa;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    /* 开始页 */
+    .start-page {
+      text-align: center;
+      margin-top: 60px;
+    }
+
+    .start-page h1 {
+      font-size: 24px;
+      color: #333;
+      margin-bottom: 60px;
+    }
+
+    .start-btn {
+      width: 220px;
+      height: 60px;
+      background: #2d8cf0;
+      color: #fff;
+      border: none;
+      border-radius: 30px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* 进度条 */
+    .progress {
+      display: flex;
+      gap: 6px;
+      margin: 10px 0 20px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 6px;
+      background: #e5e6eb;
+      border-radius: 3px;
+    }
+
+    .progress-bar.active {
+      background: #2d8cf0;
+    }
+
+    /* 答题页 */
+    .question-page .title {
+      font-size: 20px;
+      color: #333;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    .question-media {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 15px;
+    }
+
+    .question-media img,
+    .question-media video {
+      width: 100%;
+      display: block;
+    }
+
+    .question-desc {
+      background: #fff;
+      padding: 15px;
+      border-radius: 12px;
+      color: #555;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .question-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .option {
+      background: #fff;
+      border: 2px solid #e5e6eb;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .option.active {
+      border-color: #2d8cf0;
+      color: #2d8cf0;
+      background: #edf4ff;
+    }
+
+    .submit-btn {
+      width: 100%;
+      height: 50px;
+      background: #2d8cf0;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .submit-btn:disabled {
+      background: #a9c6f2;
+      cursor: not-allowed;
+    }
+
+    /* 结果页 */
+    .result-page .title {
+      font-size: 20px;
+      color: #333;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    .compare {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .compare-item {
+      flex: 1;
+    }
+
+    .compare-item p {
+      text-align: center;
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 6px;
+    }
+
+    .compare-item img,
+    .compare-item video {
+      width: 100%;
+      border-radius: 8px;
+    }
+
+    .feedback {
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .feedback.right {
+      background: #e6ffed;
+      color: #00b42a;
+    }
+
+    .feedback.wrong {
+      background: #fff1f0;
+      color: #f53f3f;
+    }
+
+    .truth {
+      background: #fff;
+      padding: 15px;
+      border-radius: 12px;
+      color: #555;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .next-btn {
+      width: 100%;
+      height: 50px;
+      background: #2d8cf0;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* 完成页 */
+    .finish-page {
+      text-align: center;
+      margin-top: 40px;
+    }
+
+    .finish-page h2 {
+      font-size: 22px;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .finish-desc {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 30px;
+      text-align: left;
+    }
+
+    /* 教师统计页（直接进入） */
+    .teacher-page {
+      padding: 10px;
+    }
+
+    .teacher-page h2 {
+      font-size: 22px;
+      color: #333;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .teacher-controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .clear-btn {
+      flex: 1;
+      height: 45px;
+      background: #f53f3f;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .refresh-btn {
+      flex: 1;
+      height: 45px;
+      background: #2d8cf0;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .stats-item {
+      background: #fff;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+    }
+
+    .stats-item h3 {
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .stats-bar {
+      height: 8px;
+      background: #e5e6eb;
+      border-radius: 4px;
+      margin: 5px 0;
+    }
+
+    .stats-fill {
+      height: 100%;
+      background: #2d8cf0;
+      border-radius: 4px;
+    }
+
+    .stats-text {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 8px;
+    }
+
+    /* 弹窗样式 */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+
+    .modal-content {
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      max-width: 300px;
+      width: 90%;
+      text-align: center;
+    }
+
+    .modal-content p {
+      font-size: 16px;
+      color: #333;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      height: 40px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .cancel-btn {
+      background: #e5e6eb;
+      color: #333;
+    }
+
+    .confirm-btn {
+      background: #f53f3f;
+      color: #fff;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- 学生：开始页 -->
+    <div class="page start-page active" id="startPage">
+      <h1>镜像魔镜·信息解构</h1>
+      <button class="start-btn" id="startBtn">开始闯关</button>
+    </div>
+
+    <!-- 进度条 -->
+    <div class="progress" id="progress" style="display: none;">
+      <div class="progress-bar" id="p1"></div>
+      <div class="progress-bar" id="p2"></div>
+      <div class="progress-bar" id="p3"></div>
+      <div class="progress-bar" id="p4"></div>
+    </div>
+
+    <!-- 答题页 -->
+    <div class="page question-page" id="questionPage">
+      <div class="title" id="questionTitle"></div>
+      <div class="question-media" id="questionMedia"></div>
+      <div class="question-desc" id="questionDesc"></div>
+      <div class="question-options">
+        <div class="option" data-val="filter">筛选</div>
+        <div class="option" data-val="beautify">美化</div>
+        <div class="option" data-val="hide">遮蔽</div>
+        <div class="option" data-val="arrange">编排</div>
+      </div>
+      <button class="submit-btn" id="submitBtn" disabled>提交并查看真相</button>
+    </div>
+
+    <!-- 结果页 -->
+    <div class="page result-page" id="resultPage">
+      <div class="title">真相还原</div>
+      <div class="compare">
+        <div class="compare-item">
+          <p>加工后</p>
+          <div id="resultProcessed"></div>
+        </div>
+        <div class="compare-item">
+          <p>真实场景</p>
+          <div id="resultOriginal"></div>
+        </div>
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <div class="truth" id="truthText"></div>
+      <button class="next-btn" id="nextBtn">下一题</button>
+    </div>
+
+    <!-- 学生完成页 -->
+    <div class="page finish-page" id="finishPage">
+      <h2>闯关完成！</h2>
+      <div class="finish-desc" id="finishDesc"></div>
+    </div>
+
+    <!-- 教师直接看统计 -->
+    <div class="page teacher-page" id="teacherPage">
+      <h2>全班实时统计</h2>
+      <!-- 新增教师控制按钮 -->
+      <div class="teacher-controls">
+        <button class="clear-btn" id="clearBtn">清空答题记录</button>
+        <button class="refresh-btn" id="refreshBtn">手动刷新数据</button>
+      </div>
+      <div id="statsContainer"></div>
+    </div>
+  </div>
+
+  <!-- 清空确认弹窗 -->
+  <div class="modal" id="clearModal">
+    <div class="modal-content">
+      <p>确定要清空所有学生的答题记录吗？<br>此操作不可恢复！</p>
+      <div class="modal-btns">
+        <button class="modal-btn cancel-btn" id="cancelBtn">取消</button>
+        <button class="modal-btn confirm-btn" id="confirmBtn">确认清空</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 题目配置（移除原有题号，只保留核心标题）
+    const questions = [
+      {
+        id: 1,
+        title: "美好的朋友圈",
+        type: "img",
+        media: "./PICTURE4.jpg",
+        desc: "网红景点照片干净唯美，和朋友到达路游景点",
+        ans: "beautify",
+        original: "./PICTURE3.jpg",
+        truth: "真实场景孤身一人前往，经滤镜和角度美化后呈现完美效果"
+      },
+      {
+        id: 2,
+        title: "“退退退”名场面",
+        type: "video",
+        media: "./video1.mp4",
+        desc: "大妈的一直大喊“退退退”，好多人仅仅是截取这一段",
+        ans: "hide",
+        original: "./video2.mp4",
+        truth: "视频只截取片段，遮蔽了前因后果，好多网友都不知道因为什么"
+      },
+      {
+        id: 3,
+        title: "一物品的好评如潮",
+        type: "img",
+        media: "./picture5.jpg",
+        desc: "你的信息流里只出现同一种观点：你看上的物品就是好评",
+        ans: "filter",
+        original: "./picture6.jpg",
+        truth: "算法根据你的浏览记录，筛选掉对立观点，形成信息茧房。实则，好多差评"
+      },
+      {
+        id: 4,
+        title: "新闻的吸引地方",
+        type: "img",
+        media: "./PICTURE2.jpg",
+        desc: "新闻将和平事件描述为失控混乱",
+        ans: "arrange",
+        original: "./PICTURE1.jpg",
+        truth: "新闻通过选择性镜头、煽动性标题，编排叙事引导公众情绪"
+      }
+    ];
+
+    const mechanismMap = { filter: "筛选", beautify: "美化", hide: "遮蔽", arrange: "编排" };
+    let randomList = [];      // 随机后的题目列表
+    let currentIndex = 0;     // 当前做题的索引（从0开始）
+    let totalQuestions = 4;   // 总题数
+    let userAnswers = [];
+
+    // 核心：教师免答题直接进入统计页
+    const urlParams = new URLSearchParams(window.location.search);
+    const isTeacher = urlParams.get("teacher") === "1";
+
+    if (isTeacher) {
+      showPage("teacherPage");
+      loadStats();
+      // 每3秒自动刷新统计数据
+      setInterval(loadStats, 3000);
+    }
+
+    // 页面切换函数
+    function showPage(pageId) {
+      document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+      document.getElementById(pageId).classList.add("active");
+    }
+
+    // 洗牌算法：完全随机打乱题目顺序
+    function shuffleArray(arr) {
+      const newArr = [...arr];
+      for (let i = newArr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+      }
+      return newArr;
+    }
+
+    // 渲染题目（核心修正：题号和做题顺序一致）
+    function renderQuestion() {
+      // 当前做题的序号（从1开始）
+      const currentSeq = currentIndex + 1;
+      // 当前随机到的题目
+      const currentQ = randomList[currentIndex];
+
+      // 标题显示：“第X题 + 题目名称”（X是当前做题顺序，不是题目原始ID）
+      document.getElementById("questionTitle").innerText = `第${currentSeq}题：${currentQ.title}`;
+      document.getElementById("questionDesc").innerText = currentQ.desc;
+
+      const mediaContainer = document.getElementById("questionMedia");
+      // 清空原有媒体内容
+      mediaContainer.innerHTML = "";
+
+      if (currentQ.type === "video") {
+        // 创建视频元素，设置静音+自动播放
+        const videoEl = document.createElement("video");
+        videoEl.src = currentQ.media;
+        videoEl.controls = true;
+        videoEl.muted = true;
+        videoEl.autoplay = true;
+        videoEl.playsInline = true;
+        mediaContainer.appendChild(videoEl);
+      } else {
+        // 创建图片元素
+        const imgEl = document.createElement("img");
+        imgEl.src = currentQ.media;
+        imgEl.alt = currentQ.title;
+        mediaContainer.appendChild(imgEl);
+      }
+
+      // 重置选项选中状态
+      document.querySelectorAll(".option").forEach(opt => opt.classList.remove("active"));
+      document.getElementById("submitBtn").disabled = true;
+    }
+
+    // 渲染结果页（视频同样静音）
+    function renderResult() {
+      const currentSeq = currentIndex + 1;
+      const currentQ = randomList[currentIndex];
+      const selectedOpt = document.querySelector(".option.active").dataset.val;
+      const isCorrect = selectedOpt === currentQ.ans;
+
+      // 记录用户答案（关联原始题目ID，保证统计准确）
+      userAnswers.push({
+        qid: currentQ.id,        // 题目原始ID（统计用）
+        seq: currentSeq,         // 做题时的顺序（可选）
+        sel: selectedOpt,
+        right: isCorrect
+      });
+
+      // 保存答案到本地存储（用于教师统计）
+      const userId = localStorage.getItem("mirror_uid") || ("user_" + Date.now());
+      localStorage.setItem("mirror_uid", userId);
+      const allAnswers = JSON.parse(localStorage.getItem("mirror_all_answers") || "{}");
+      allAnswers[userId] = userAnswers;
+      localStorage.setItem("mirror_all_answers", JSON.stringify(allAnswers));
+
+      // 渲染加工后/真实内容
+      const processedEl = document.getElementById("resultProcessed");
+      const originalEl = document.getElementById("resultOriginal");
+
+      // 清空原有内容
+      processedEl.innerHTML = "";
+      originalEl.innerHTML = "";
+
+      if (currentQ.type === "video") {
+        // 加工后视频（静音）
+        const video1 = document.createElement("video");
+        video1.src = currentQ.media;
+        video1.controls = true;
+        video1.muted = true;
+        video1.playsInline = true;
+        processedEl.appendChild(video1);
+
+        // 真实视频（静音）
+        const video2 = document.createElement("video");
+        video2.src = currentQ.original;
+        video2.controls = true;
+        video2.muted = true;
+        video2.playsInline = true;
+        originalEl.appendChild(video2);
+      } else {
+        // 加工后图片
+        const img1 = document.createElement("img");
+        img1.src = currentQ.media;
+        processedEl.appendChild(img1);
+
+        // 真实图片
+        const img2 = document.createElement("img");
+        img2.src = currentQ.original;
+        originalEl.appendChild(img2);
+      }
+
+      // 渲染反馈信息
+      const feedbackEl = document.getElementById("feedback");
+      if (isCorrect) {
+        feedbackEl.className = "feedback right";
+        feedbackEl.innerText = "回答正确 🎉";
+      } else {
+        feedbackEl.className = "feedback wrong";
+        feedbackEl.innerText = `回答错误 😞 正确答案：${mechanismMap[currentQ.ans]}`;
+      }
+
+      document.getElementById("truthText").innerText = currentQ.truth;
+    }
+
+    // 更新进度条（和做题顺序同步）
+    function updateProgressBar() {
+      document.querySelectorAll(".progress-bar").forEach((bar, index) => {
+        // 进度条激活数量 = 当前做了几题（currentIndex+1）
+        bar.classList.toggle("active", index < currentIndex + 1);
+      });
+    }
+
+    // 加载教师统计数据（按原始题目ID统计，不受随机影响）
+    function loadStats() {
+      const allAnswers = JSON.parse(localStorage.getItem("mirror_all_answers") || "{}");
+      let statsHtml = "";
+
+      // 按原始题目顺序统计（不是随机顺序）
+      questions.forEach(question => {
+        // 初始化统计数据
+        const stat = {
+          total: 0,    // 参与人数
+          right: 0,    // 答对人数
+          filter: 0,   // 选筛选的人数
+          beautify: 0, // 选美化的人数
+          hide: 0,     // 选遮蔽的人数
+          arrange: 0   // 选编排的人数
+        };
+
+        // 遍历所有用户答案统计
+        Object.values(allAnswers).forEach(userAnsList => {
+          const ans = userAnsList.find(a => a.qid === question.id);
+          if (!ans) return;
+
+          stat.total++;
+          if (ans.right) stat.right++;
+          stat[ans.sel]++;
+        });
+
+        // 计算正确率和各选项占比
+        const accuracy = stat.total > 0 ? Math.round((stat.right / stat.total) * 100) : 0;
+        const filterRate = stat.total > 0 ? Math.round((stat.filter / stat.total) * 100) : 0;
+        const beautifyRate = stat.total > 0 ? Math.round((stat.beautify / stat.total) * 100) : 0;
+        const hideRate = stat.total > 0 ? Math.round((stat.hide / stat.total) * 100) : 0;
+        const arrangeRate = stat.total > 0 ? Math.round((stat.arrange / stat.total) * 100) : 0;
+
+        // 生成统计HTML（显示原始题目名称）
+        statsHtml += `
+        <div class="stats-item">
+            <h3>${question.title}</h3>
+            <div class="stats-text">参与人数：${stat.total} 人 | 正确率：${accuracy}%</div>
+            
+            <div class="stats-text">筛选：${stat.filter} 人 (${filterRate}%)</div>
+            <div class="stats-bar"><div class="stats-fill" style="width: ${filterRate}%"></div></div>
+            
+            <div class="stats-text">美化：${stat.beautify} 人 (${beautifyRate}%)</div>
+            <div class="stats-bar"><div class="stats-fill" style="width: ${beautifyRate}%"></div></div>
+            
+            <div class="stats-text">遮蔽：${stat.hide} 人 (${hideRate}%)</div>
+            <div class="stats-bar"><div class="stats-fill" style="width: ${hideRate}%"></div></div>
+            
+            <div class="stats-text">编排：${stat.arrange} 人 (${arrangeRate}%)</div>
+            <div class="stats-bar"><div class="stats-fill" style="width: ${arrangeRate}%"></div></div>
+        </div>`;
+      });
+
+      document.getElementById("statsContainer").innerHTML = statsHtml;
+    }
+
+    // 清空答题记录函数
+    function clearAllRecords() {
+      // 清空本地存储的所有答题数据
+      localStorage.removeItem("mirror_all_answers");
+      localStorage.removeItem("mirror_uid");
+      // 重新加载统计数据（显示空数据）
+      loadStats();
+      // 关闭弹窗
+      document.getElementById("clearModal").style.display = "none";
+      // 提示清空成功
+      alert("答题记录已清空！");
+    }
+
+    // 学生开始闯关
+    document.getElementById("startBtn").addEventListener("click", () => {
+      // 生成随机题目顺序（每次开始都重新随机）
+      randomList = shuffleArray(questions);
+      currentIndex = 0;
+      userAnswers = [];
+
+      // 显示进度条
+      document.getElementById("progress").style.display = "flex";
+
+      // 渲染第一题（序号1）
+      renderQuestion();
+      updateProgressBar();
+      showPage("questionPage");
+    });
+
+    // 选项点击事件
+    document.querySelectorAll(".option").forEach(option => {
+      option.addEventListener("click", () => {
+        // 取消其他选项选中状态
+        document.querySelectorAll(".option").forEach(opt => opt.classList.remove("active"));
+        // 选中当前选项
+        option.classList.add("active");
+        // 启用提交按钮
+        document.getElementById("submitBtn").disabled = false;
+      });
+    });
+
+    // 提交答案
+    document.getElementById("submitBtn").addEventListener("click", () => {
+      renderResult();
+      showPage("resultPage");
+    });
+
+    // 下一题/完成闯关
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      currentIndex++;
+
+      if (currentIndex >= totalQuestions) {
+        // 闯关完成，显示总结
+        const correctCount = userAnswers.filter(ans => ans.right).length;
+        document.getElementById("finishDesc").innerText =
+          `你已完成全部${totalQuestions}道题，共答对 ${correctCount} 题！\n\n通过本次闯关，你能识别美化、遮蔽、筛选、编排这4种信息加工手段，学会看清信息背后的真相。`;
+        showPage("finishPage");
+      } else {
+        // 渲染下一题（序号同步）
+        renderQuestion();
+        updateProgressBar();
+        showPage("questionPage");
+      }
+    });
+
+    // ——————————————————————————————
+    // 教师端控制按钮事件
+    // ——————————————————————————————
+    // 清空按钮 - 打开确认弹窗
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      document.getElementById("clearModal").style.display = "flex";
+    });
+
+    // 取消清空 - 关闭弹窗
+    document.getElementById("cancelBtn").addEventListener("click", () => {
+      document.getElementById("clearModal").style.display = "none";
+    });
+
+    // 确认清空 - 执行清空操作
+    document.getElementById("confirmBtn").addEventListener("click", clearAllRecords);
+
+    // 手动刷新数据按钮
+    document.getElementById("refreshBtn").addEventListener("click", loadStats);
+  </script>
+</body>
+
+</html>
